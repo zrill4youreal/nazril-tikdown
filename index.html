@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TikTok Downloader - Nazril</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a0000 0%, #4a0000 50%, #1a0000 100%);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(255, 0, 0, 0.2);
+            margin-top: 20px;
+            border: 1px solid rgba(255, 0, 0, 0.1);
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(255, 0, 0, 0.7);
+            background: linear-gradient(90deg, #ff0000, #ff4d4d, #ff0000);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 200% auto;
+            animation: shine 3s linear infinite;
+        }
+        
+        @keyframes shine {
+            to {
+                background-position: 200% center;
+            }
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            color: #ff9999;
+        }
+        
+        .input-section {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .url-input {
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            background-color: rgba(0, 0, 0, 0.5);
+            font-size: 1rem;
+            color: white;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .url-input::placeholder {
+            color: #ff9999;
+        }
+        
+        .url-input:focus {
+            outline: none;
+            box-shadow: 0 4px 12px rgba(255, 0, 0, 0.3);
+            transform: translateY(-2px);
+            border-color: rgba(255, 0, 0, 0.6);
+        }
+        
+        .download-btn {
+            padding: 15px;
+            border-radius: 10px;
+            border: none;
+            background: linear-gradient(135deg, #ff0000 0%, #cc0000 100%);
+            color: white;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .download-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: 0.5s;
+        }
+        
+        .download-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(255, 0, 0, 0.4);
+        }
+        
+        .download-btn:hover::before {
+            left: 100%;
+        }
+        
+        .download-btn:active {
+            transform: translateY(0);
+        }
+        
+        .result-section {
+            display: none;
+            margin-top: 30px;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .video-preview {
+            width: 100%;
+            max-width: 300px;
+            border-radius: 10px;
+            margin: 0 auto 20px;
+            display: block;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 0, 0, 0.3);
+        }
+        
+        .video-info {
+            background-color: rgba(0, 0, 0, 0.4);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 0, 0, 0.2);
+        }
+        
+        .video-title {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: #ff6666;
+        }
+        
+        .creator {
+            font-size: 1rem;
+            opacity: 0.9;
+            margin-bottom: 10px;
+            color: #ff9999;
+        }
+        
+        .download-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+        
+        .download-option {
+            padding: 10px 20px;
+            border-radius: 8px;
+            background-color: rgba(255, 0, 0, 0.2);
+            text-decoration: none;
+            color: white;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid rgba(255, 0, 0, 0.3);
+        }
+        
+        .download-option:hover {
+            background-color: rgba(255, 0, 0, 0.4);
+            transform: translateY(-2px);
+        }
+        
+        .quality-options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .quality-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-radius: 10px;
+            background: rgba(255, 0, 0, 0.1);
+            border: 1px solid rgba(255, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .quality-item:hover {
+            background: rgba(255, 0, 0, 0.15);
+            transform: translateY(-2px);
+        }
+        
+        .quality-info {
+            flex: 1;
+        }
+        
+        .quality-label {
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: #ff6666;
+            margin-bottom: 5px;
+        }
+        
+        .quality-desc {
+            font-size: 0.9rem;
+            color: #ff9999;
+        }
+        
+        .quality-download-btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            background: linear-gradient(135deg, #ff0000 0%, #cc0000 100%);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+        
+        .quality-download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 10px rgba(255, 0, 0, 0.4);
+        }
+        
+        .quality-download-btn:active {
+            transform: translateY(0);
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .spinner {
+            border: 4px solid rgba(255, 0, 0, 0.3);
+            border-radius: 50%;
+            border-top: 4px solid #ff0000;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .error-message {
+            display: none;
+            background-color: rgba(255, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: center;
+            border: 1px solid rgba(255, 0, 0, 0.3);
+        }
+        
+        footer {
+            margin-top: 30px;
+            text-align: center;
+            opacity: 0.7;
+            font-size: 0.9rem;
+            color: #ff9999;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .download-options {
+                flex-direction: column;
+            }
+            
+            .quality-item {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .quality-download-btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>TikTok Downloader</h1>
+            <p class="subtitle">Download video TikTok tanpa watermark dengan mudah</p>
+        </header>
+        
+        <div class="input-section">
+            <input type="text" class="url-input" id="tiktokUrl" placeholder="Tempelkan link TikTok di sini...">
+            <button class="download-btn" id="downloadBtn">Download Video</button>
+        </div>
+        
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Sedang memproses video...</p>
+        </div>
+        
+        <div class="error-message" id="errorMessage">
+            <p>Terjadi kesalahan. Pastikan link TikTok valid dan coba lagi.</p>
+        </div>
+        
+        <div class="result-section" id="resultSection">
+            <h2>Video Berhasil Diunduh</h2>
+            <video class="video-preview" id="videoPreview" controls></video>
+            
+            <div class="video-info">
+                <h3 class="video-title" id="videoTitle">Video TikTok</h3>
+                <p class="creator" id="videoCreator">Creator</p>
+                <p>Pilih kualitas video yang ingin diunduh:</p>
+            </div>
+            
+            <div class="quality-options" id="qualityOptions">
+                <!-- Opsi kualitas akan ditambahkan secara dinamis -->
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <p>© 2025 TikTok Downloader - By Nazril</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const tiktokUrlInput = document.getElementById('tiktokUrl');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const loading = document.getElementById('loading');
+            const resultSection = document.getElementById('resultSection');
+            const errorMessage = document.getElementById('errorMessage');
+            const videoPreview = document.getElementById('videoPreview');
+            const videoTitle = document.getElementById('videoTitle');
+            const videoCreator = document.getElementById('videoCreator');
+            const qualityOptions = document.getElementById('qualityOptions');
+            
+            downloadBtn.addEventListener('click', function() {
+                const url = tiktokUrlInput.value.trim();
+                
+                if (!url) {
+                    showError('Harap masukkan link TikTok');
+                    return;
+                }
+                
+                // Validasi URL TikTok
+                if (!isValidTikTokUrl(url)) {
+                    showError('Link TikTok tidak valid. Pastikan link berasal dari TikTok');
+                    return;
+                }
+                
+                // Tampilkan loading
+                loading.style.display = 'block';
+                resultSection.style.display = 'none';
+                errorMessage.style.display = 'none';
+                
+                // Encode URL untuk API
+                const encodedUrl = encodeURIComponent(url);
+                
+                // Panggil API
+                fetch(`https://api.siputzx.my.id/api/d/tiktok?url=${encodedUrl}`, {
+                    method: 'GET',
+                    headers: {
+                        'accept': '*/*'
+                    }
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    // Sembunyikan loading
+                    loading.style.display = 'none';
+                    
+                    console.log('API Response:', data); // Debug log
+                    
+                    // Periksa apakah data berhasil
+                    if (data && data.status && data.data && data.data.urls && data.data.urls.length > 0) {
+                        // Tampilkan hasil
+                        displayVideoResults(data.data);
+                        resultSection.style.display = 'block';
+                    } else {
+                        throw new Error('Data video tidak ditemukan dalam response');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    loading.style.display = 'none';
+                    showError('Gagal mengambil video. Pastikan link valid dan coba lagi.');
+                });
+            });
+            
+            function displayVideoResults(videoData) {
+                // Tampilkan informasi video
+                if (videoData.metadata) {
+                    videoTitle.textContent = videoData.metadata.title || 'Video TikTok';
+                    videoCreator.textContent = `Creator: ${videoData.metadata.creator || 'Tidak diketahui'}`;
+                }
+                
+                // Tampilkan video pertama sebagai preview
+                if (videoData.urls && videoData.urls.length > 0) {
+                    videoPreview.src = videoData.urls[0];
+                }
+                
+                // Buat opsi kualitas download
+                qualityOptions.innerHTML = '';
+                
+                videoData.urls.forEach((url, index) => {
+                    const qualityItem = document.createElement('div');
+                    qualityItem.className = 'quality-item';
+                    
+                    // Tentukan label kualitas berdasarkan index
+                    let qualityLabel = 'Kualitas Default';
+                    let qualityDesc = 'Kualitas video standar';
+                    
+                    if (videoData.urls.length > 1) {
+                        if (index === 0) {
+                            qualityLabel = 'Kualitas Tinggi';
+                            qualityDesc = 'Resolusi tinggi dengan kualitas terbaik';
+                        } else {
+                            qualityLabel = 'Kualitas Standar';
+                            qualityDesc = 'Resolusi standar dengan ukuran file lebih kecil';
+                        }
+                    }
+                    
+                    qualityItem.innerHTML = `
+                        <div class="quality-info">
+                            <div class="quality-label">${qualityLabel}</div>
+                            <div class="quality-desc">${qualityDesc}</div>
+                        </div>
+                        <button class="quality-download-btn" data-url="${url}" data-filename="tiktok_video_${index + 1}.mp4">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M12 16L12 4M12 16L8 12M12 16L16 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M4 20H20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                            Download
+                        </button>
+                    `;
+                    
+                    qualityOptions.appendChild(qualityItem);
+                });
+                
+                // Tambahkan event listener untuk tombol download kualitas
+                document.querySelectorAll('.quality-download-btn').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const url = this.getAttribute('data-url');
+                        const filename = this.getAttribute('data-filename');
+                        downloadVideo(url, filename);
+                    });
+                });
+            }
+            
+            function downloadVideo(url, filename) {
+                // Buat elemen link sementara untuk download
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+            }
+            
+            function isValidTikTokUrl(url) {
+                // Regex untuk memvalidasi URL TikTok
+                const tiktokRegex = /(https?:\/\/(www\.)?)?(vm\.|vt\.)?tiktok\.com\/.+/;
+                return tiktokRegex.test(url);
+            }
+            
+            function showError(message) {
+                errorMessage.querySelector('p').textContent = message;
+                errorMessage.style.display = 'block';
+                resultSection.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
